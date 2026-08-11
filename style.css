@@ -24,6 +24,7 @@
   --font-display: 'Playfair Display', Georgia, serif;  /* big headings */
   --font-script:  'Parisienne', cursive;                /* couple's names */
   --font-body:    'Cormorant Garamond', Georgia, serif; /* body copy, labels */
+  --font-arabic:  'Aref Ruqaa', 'Amiri', serif;          /* Arabic hero section only */
 
   /* ---- Spacing scale ---- */
   --space-xs: 0.5rem;
@@ -154,11 +155,110 @@ textarea:focus-visible {
   justify-content: center;
   gap: var(--space-lg);
   background:
-    radial-gradient(ellipse at center, rgba(255,255,255,0.4), transparent 60%),
-    var(--color-olive-deepest);
+    radial-gradient(ellipse at center, rgba(255,255,255,0.18), transparent 60%),
+    linear-gradient(180deg, rgba(20,24,13,0.55), rgba(20,24,13,0.45)),
+    url("assets/background.png") center center / cover no-repeat;
+  background-color: var(--color-olive-deepest);
   padding: var(--space-md);
+  overflow: hidden;
   transition: opacity 0.9s var(--ease-luxury), visibility 0.9s var(--ease-luxury);
 }
+
+/* ----------------------------------------------------------------
+   Decorative floral ornaments around the envelope
+   One source sprig (assets/29.png, a corner-shaped spray) frames all
+   four corners of the screen; a second (assets/28.png, a single
+   diagonal sprig) flanks the tap hint below the envelope. Purely
+   decorative: aria-hidden, no pointer events, never affects layout.
+   ---------------------------------------------------------------- */
+
+/* Source art is dark line work on an opaque white square. invert(1) flips
+   that to light lines on black, then mix-blend-mode: screen drops the
+   black out entirely (screen of black + anything = anything), leaving
+   just the pale linework floating over whatever sits behind it. Both the
+   filter and any transform (mirroring) must stay on this element itself —
+   putting either on an ancestor would create a stacking context there and
+   isolate the blend from the real background, painting a black box. */
+.floral-icon {
+  display: block;
+  pointer-events: none;
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.65;
+}
+
+.envelope-decor {
+  /* No explicit z-index: a positioned element with a set z-index (even 0)
+     creates its own stacking context, which would isolate the icon's
+     mix-blend-mode the same way an ancestor transform would. DOM order
+     alone keeps this behind .envelope, since it's declared first. */
+  position: absolute;
+  pointer-events: none;
+}
+.envelope-decor .floral-icon { width: 100%; height: auto; }
+
+.envelope-decor--corner-tl,
+.envelope-decor--corner-tr,
+.envelope-decor--corner-bl,
+.envelope-decor--corner-br {
+  width: clamp(165px, 33vw, 360px);
+}
+.envelope-decor--corner-tl { top: clamp(-34px, -4.5vw, -12px); left: clamp(-34px, -4.5vw, -12px); }
+.envelope-decor--corner-tr { top: clamp(-34px, -4.5vw, -12px); right: clamp(-34px, -4.5vw, -12px); }
+.envelope-decor--corner-bl { bottom: clamp(-34px, -4.5vw, -12px); left: clamp(-34px, -4.5vw, -12px); }
+.envelope-decor--corner-br { bottom: clamp(-34px, -4.5vw, -12px); right: clamp(-34px, -4.5vw, -12px); }
+
+/* Continuous float + rotate — more noticeable than a bare 10px/3deg drift,
+   still slow and elegant. Four keyframe stops (instead of a symmetric
+   0/50/100 pendulum) give the path a more organic, less mechanical feel.
+   Mirroring (--mx/--my) is baked into every step via custom properties
+   rather than set as a separate static transform, since this element
+   already needs mix-blend-mode and a second, unrelated transform source
+   would fight the animated one. Picks up the site's prefers-reduced-motion
+   reset automatically (see base.css rule near the top of this file). */
+.envelope-decor--corner-tl .floral-icon,
+.envelope-decor--corner-tr .floral-icon,
+.envelope-decor--corner-bl .floral-icon,
+.envelope-decor--corner-br .floral-icon {
+  animation: envelopeIconFloat 13s ease-in-out infinite;
+}
+.envelope-decor--corner-tr .floral-icon { --mx: -1; animation-delay: -3.25s; }
+.envelope-decor--corner-bl .floral-icon { --my: -1; animation-delay: -6.5s; }
+.envelope-decor--corner-br .floral-icon { --mx: -1; --my: -1; animation-delay: -9.75s; }
+
+@keyframes envelopeIconFloat {
+  0%, 100% { transform: scale(var(--mx, 1), var(--my, 1)) translate(0, 0) rotate(0deg); }
+  25% { transform: scale(var(--mx, 1), var(--my, 1)) translate(3px, -12px) rotate(3deg); }
+  50% { transform: scale(var(--mx, 1), var(--my, 1)) translate(0, -18px) rotate(5deg); }
+  75% { transform: scale(var(--mx, 1), var(--my, 1)) translate(-3px, -8px) rotate(2deg); }
+}
+
+@media (max-width: 420px) {
+  .envelope-decor--corner-tl,
+  .envelope-decor--corner-tr,
+  .envelope-decor--corner-bl,
+  .envelope-decor--corner-br {
+    width: clamp(120px, 38vw, 205px);
+  }
+}
+
+/* Tap-hint row: the two small sprigs are real flex siblings of the hint
+   text, so they stay correctly centered on it at every viewport size
+   instead of being independently guessed with absolute positioning. */
+.envelope-screen__hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 3vw, 1.75rem);
+}
+.envelope-hint-sprig {
+  width: clamp(36px, 6vw, 60px);
+  height: auto;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+.envelope-hint-sprig--left { transform: rotate(4deg); }
+.envelope-hint-sprig--right { transform: scaleX(-1) rotate(4deg); }
 
 /* Added by JS once the envelope finishes opening, hides this screen */
 .envelope-screen.is-dismissed {
@@ -197,6 +297,34 @@ position: relative;
   clip-path:polygon(0 100%,50% 0,100% 100%);
   border-top:1px solid rgba(0,0,0,.08);
   z-index:2;
+}
+
+/* Decorative flowers on the envelope's front, sitting just below the
+   wax seal. assets/flowers.png is a 2000x2000 square with the actual
+   flower band sitting at roughly y:42%-58% of the canvas on an opaque
+   white ground — background-position/-size crops+aligns that band
+   without needing a separate overflow:hidden wrapper (see the HTML
+   comment above this element for why that matters). mix-blend-mode:
+   multiply drops the white ground out against the pocket's cream tone,
+   the same trick used for .envelope__card-art.
+   top uses calc() to clear the seal (a fixed 90px circle centered at
+   58%, i.e. 45px above/below its own center) by a consistent margin at
+   any envelope size, rather than a plain percentage which would either
+   crowd the seal on short mobile envelopes or waste space on tall ones. */
+.envelope__flowers {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 3%;
+  top: calc(58% + 45px + 10px);
+  z-index: 3;
+  pointer-events: none;
+  background-image: url('assets/flowers.png');
+  background-repeat: no-repeat;
+  background-position: center 50%;
+  background-size: 150% auto;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
 }
 .envelope__pocket::before{
     content:"";
@@ -238,47 +366,181 @@ position: relative;
     z-index:2;
 }
 
-/* The invitation card hidden inside, slides upward when opened */
+/* The invitation card hidden inside, slides upward when opened.
+   top/bottom insets are taller than the original (18%/6%) to fit the
+   richer content — this only changes the card's resting size, not the
+   transform/transition that drives the slide, so the opening animation
+   itself is unchanged. bottom is kept >= 8% deliberately: the resting
+   transform (translateY(8%) below) shifts the card down by 8% of its
+   OWN height, and with height now ~85% of the envelope that's ~6.8% of
+   the envelope's height — anything less than that as a bottom inset and
+   the card's bottom edge pokes out past the envelope's own box, with
+   nothing behind it to hide it while closed. */
 .envelope__card {
   position: absolute;
   left: 6%;
   right: 6%;
-  bottom: 6%;
-  top: 18%;
-  background: var(--color-ivory);
+  bottom: 8%;
+  top: 7%;
+  background: linear-gradient(180deg, var(--color-ivory), #fdfbf4);
   border: 1px solid var(--color-gold-pale);
   border-radius: 2px;
-  box-shadow: 0 -6px 18px rgba(44, 54, 33, 0.15);
+  box-shadow: 0 -6px 18px rgba(44, 54, 33, 0.15), inset 0 0 0 1px rgba(184, 138, 53, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.4rem;
-  padding: var(--space-sm);
+  gap: clamp(0.08rem, 0.7vh, 0.3rem);
+  padding: clamp(0.3rem, 1.6vw, 0.9rem) clamp(0.6rem, 3vw, 1.3rem);
+  overflow: hidden;
   transform: translateY(8%);
   z-index: 1;
   transition: transform 1s var(--ease-luxury) 0.5s;
 }
 .envelope.is-open .envelope__card { transform: translateY(-60%); }
 
+/* Corner floral accents — same source sprig as the outer screen
+   ornaments, but tinted gold instead of white (the card background is
+   light, so the invert+screen trick used on the dark screen would be
+   invisible here). #cardGoldDuotone (defined once in index.html) maps
+   the dark linework to gold while keeping the canvas exactly white, then
+   mix-blend-mode: multiply drops that white out so only the tinted lines
+   show on the card paper. */
+.envelope__card-art {
+  position: absolute;
+  width: clamp(30px, 8vw, 60px);
+  height: auto;
+  opacity: 0.6;
+  pointer-events: none;
+  filter: url('#cardGoldDuotone');
+  mix-blend-mode: multiply;
+}
+.envelope__card-art--tl { top: 4%; left: 4%; }
+.envelope__card-art--br { bottom: 4%; right: 4%; transform: scale(-1, -1); }
+
+.envelope__card-monogram {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  width: clamp(30px, 8vw, 42px);
+  height: clamp(30px, 8vw, 42px);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.62rem, 2.2vw, 0.85rem);
+  color: var(--color-olive-deep);
+  letter-spacing: 0.04em;
+}
+.envelope__card-monogram-ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--color-gold-deep);
+  stroke-width: 1;
+}
+.envelope__card-monogram i {
+  display: block;
+  width: 1px;
+  height: 0.8em;
+  background: var(--color-gold-deep);
+  font-style: normal;
+}
+
 .envelope__card-eyebrow {
-  font-size: 0.68rem;
+  font-size: clamp(0.5rem, 1.5vw, 0.62rem);
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--color-olive-soft);
 }
 .envelope__card-names {
   font-family: var(--font-script);
-  font-size: clamp(1.6rem, 7vw, 2.1rem);
+  font-size: clamp(1.1rem, 5.2vw, 1.55rem);
   color: var(--color-olive-deep);
-  margin: 0.15rem 0;
+  margin: 0.05rem 0;
 }
 .envelope__card-names span { color: var(--color-gold-deep); padding: 0 0.2em; }
-.envelope__card-date {
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+
+.envelope__card-invite {
+  font-size: clamp(0.5rem, 1.5vw, 0.62rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.5;
   color: var(--color-charcoal-soft);
+}
+
+.envelope__card-divider {
+  display: flex;
+  align-items: center;
+  width: min(65%, 200px);
+}
+.envelope__card-divider span { flex: 1; height: 1px; background: var(--color-gold-pale); }
+.envelope__card-divider i {
+  width: 4px;
+  height: 4px;
+  margin: 0 0.5em;
+  border-radius: 50%;
+  background: var(--color-gold-deep);
+}
+
+.envelope__card-datetime {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.envelope__card-datetime-side {
+  padding: 0 clamp(0.35rem, 1.8vw, 0.7rem);
+  font-size: clamp(0.42rem, 1.3vw, 0.56rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-olive);
+}
+.envelope__card-datetime-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+  padding: 0 clamp(0.4rem, 2vw, 0.8rem);
+  border-left: 1px solid var(--color-gold-pale);
+  border-right: 1px solid var(--color-gold-pale);
+}
+.envelope__card-datetime-main span {
+  font-size: clamp(0.42rem, 1.3vw, 0.56rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-soft);
+}
+.envelope__card-datetime-main strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 3.6vw, 1.4rem);
+  color: var(--color-gold-deep);
+  line-height: 1;
+}
+
+.envelope__card-venue {
+  max-width: 100%;
+  font-size: clamp(0.5rem, 1.5vw, 0.64rem);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-olive);
+}
+
+/* .envelope__card uses align-items: center (not stretch), so flex
+   children shrink-wrap to their own content width by default. Without a
+   max-width, longer lines (like the venue) would rather overflow than
+   wrap, and overflow: hidden on the card would silently clip them. */
+.envelope__card-eyebrow,
+.envelope__card-names,
+.envelope__card-invite,
+.envelope__card-datetime {
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .envelope__card-invite { display: none; }
+  .envelope__card-art { width: clamp(24px, 12vw, 40px); opacity: 0.4; }
 }
 
 /* The top flap — a triangle that rotates open like a real envelope */
@@ -423,124 +685,14 @@ position: relative;
 
 
 /* ================================================================
-   5. NAVIGATION
-   ================================================================ */
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.9rem var(--space-sm);
-  background: rgba(246, 241, 227, 0.97);
-  border-bottom: 1px solid rgba(197, 163, 88, 0.35);
-  /* NOTE: backdrop-filter (frosted glass blur) is intentionally added only
-     at the desktop breakpoint below, not here. backdrop-filter creates a
-     new containing block for any position:fixed descendant — and
-     .nav__menu (the full-screen mobile menu) is fixed and nested inside
-     this element, so adding it here would shrink that menu down to the
-     header's own height instead of the full viewport. */
-}
-.nav__brand {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-olive-deep);
-  text-decoration: none;
-  font-size: 1.1rem;
-}
-
-.nav__toggle {
-  background: none;
-  border: none;
-  width: 32px;
-  height: 24px;
-  position: relative;
-  z-index: 501;
-}
-.nav__toggle span {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--color-olive-deep);
-  transition: transform 0.3s var(--ease-luxury), opacity 0.3s;
-}
-.nav__toggle span:nth-child(1) { top: 2px; }
-.nav__toggle span:nth-child(2) { top: 11px; }
-.nav__toggle span:nth-child(3) { top: 20px; }
-.nav__toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
-.nav__toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.nav__toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
-
-/* Mobile menu: full-screen overlay, closed by default */
-.nav__menu {
-  position: fixed;
-  inset: 0;
-  top: 0;
-  z-index: 499;
-  background: var(--color-olive-deepest);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-md);
-  transform: translateY(-100%);
-  transition: transform 0.5s var(--ease-luxury);
-}
-.nav__menu.is-open { transform: translateY(0); }
-.nav__menu a {
-  color: var(--color-gold-pale);
-  text-decoration: none;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  letter-spacing: 0.05em;
-}
-.nav__menu a:hover,
-.nav__menu a:focus-visible { color: var(--color-white); }
-
-/* Desktop nav: inline menu instead of overlay */
-@media (min-width: 800px) {
-  .nav {
-    padding: 1.1rem var(--space-lg);
-    background: rgba(246, 241, 227, 0.88);
-    backdrop-filter: blur(8px);
-  }
-  .nav__toggle { display: none; }
-  .nav__menu {
-    position: static;
-    inset: auto;
-    transform: none;
-    flex-direction: row;
-    background: none;
-    gap: var(--space-md);
-  }
-  .nav__menu a {
-    color: var(--color-olive-deep);
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    position: relative;
-  }
-  .nav__menu a::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: -4px;
-    height: 1px;
-    background: var(--color-gold-deep);
-    transform: scaleX(0);
-    transition: transform 0.3s var(--ease-luxury);
-  }
-  .nav__menu a:hover::after,
-  .nav__menu a:focus-visible::after { transform: scaleX(1); }
-}
-
-
-/* ================================================================
-   6. HERO SECTION
+   5. HERO SECTION — Arabic invitation redesign
+   Recreates assets/25.png's composition (calligraphic verse, ring +
+   olive-branch divider, date, names, floral corners) in real markup
+   instead of a flat image, so it stays responsive/accessible. dir="rtl"
+   is scoped to just this <section> (see index.html) — the rest of the
+   site stays English/LTR. This section intentionally shows a different
+   couple/date than the rest of the page, per an explicit request; the
+   two are not meant to be reconciled.
    ================================================================ */
 .hero {
   position: relative;
@@ -554,87 +706,152 @@ position: relative;
 }
 
 /* ----------------------------------------------------------------
-   ✏️ HERO BACKGROUND PHOTO
-   Currently a soft photographic wash sits behind the hero text.
-   To use your own photo, replace the unsplash URL below with your
-   image path (e.g. "images/hero-couple.jpg"). Keep the gradient —
-   it keeps the text legible on top of any photo.
+   ✏️ HERO BACKGROUND
+   Pale textured paper (assets/background2.png) — lighter than the
+   envelope screen's background.png by request, to match the airier
+   reference. cover/center keeps it filling the viewport without
+   stretching or distorting its own colors.
    ---------------------------------------------------------------- */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(246,241,227,0.92) 0%, rgba(246,241,227,0.75) 55%, rgba(246,241,227,0.95) 100%),
-    url("https://images.unsplash.com/photo-1591604466107-ec97de577aff?w=1600&q=70") center 30% / cover no-repeat;
+  background: url("assets/background2.png") center center / cover no-repeat;
+  background-color: #e9e8dc;
   z-index: -1;
 }
 
 .hero__frame {
   max-width: 640px;
 }
-.hero__eyebrow {
-  font-size: 0.78rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--color-gold-deep);
-  margin-bottom: var(--space-sm);
+
+/* ---- Arabic content: assets/25-Photoroom.png is true transparency
+   (background-removed), so it sits directly on the page texture, no
+   card behind it at full width. .hero__frame--ar is mainly a
+   centering/sizing wrapper — the only "surface" is the faint glass
+   panel below (::before), sized to the image's actual visible content
+   rather than its full (mostly empty) square canvas.
+   Sized mobile-first: on a phone this is the whole point of the
+   screen, so it's allowed to take up most of the width; the clamp()
+   ceiling keeps it from becoming oversized on desktop, where the
+   viewport is wide enough that a huge invitation graphic would look
+   like a poor blow-up rather than an intentional, elegant centerpiece. ---- */
+.hero__frame--ar {
+  position: relative;
+  width: min(100%, 620px);
 }
 
-/* ✏️ Couple's names styling lives here — font-size scales with viewport */
-.hero__names {
-  font-family: var(--font-script);
-  font-weight: 400;
-  font-size: clamp(2.6rem, 13vw, 5.2rem);
-  color: var(--color-olive-deep);
-  line-height: 1.15;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.1em;
-}
-.hero__amp {
-  font-family: var(--font-display);
-  font-style: italic;
-  color: var(--color-gold-deep);
-  font-size: 0.55em;
-  padding: 0 0.15em;
-}
-
-.hero__divider { margin: var(--space-sm) auto; width: 200px; color: var(--color-gold-deep); }
-.hero__sprig { width: 100%; height: auto; }
-
-.hero__date {
-  font-size: 1.15rem;
-  font-style: italic;
-  color: var(--color-charcoal-soft);
-  margin-bottom: 0.4rem;
-}
-.hero__location {
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-olive);
-  margin-bottom: var(--space-lg);
+/* Glass panel, sized to hug the image's real content rather than its
+   full canvas: assets/25-Photoroom.png's artwork (verse, symbol, date,
+   names, hand photo, florals) occupies roughly x:21%-82%, y:2%-98% of
+   the square image (measured by scanning the PNG's alpha channel) —
+   the rest is transparent padding. Insetting by those percentages (plus
+   a little breathing room) means the panel's edges land just past the
+   floral corners instead of stopping short or trailing off into empty
+   space. Sits behind .hero__invitation-image via normal paint order
+   (::before paints before the element's other children — no z-index
+   needed), and both fade in together since this is a child of the
+   already-animated .hero__frame--ar. */
+.hero__frame--ar::before {
+  content: "";
+  position: absolute;
+  inset: 7% 21% 7% 24%;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border: 1px solid rgba(184, 138, 53, 0.22);
+  border-radius: 28px;
+  pointer-events: none;
 }
 
-.hero__cta {
-  display: inline-block;
-  padding: 0.9rem 2.2rem;
-  border: 1px solid var(--color-gold-deep);
-  border-radius: 999px;
-  color: var(--color-olive-deep);
-  text-decoration: none;
-  font-size: 0.85rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  transition: background 0.3s var(--ease-luxury), color 0.3s var(--ease-luxury);
+.hero__invitation-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.hero__cta:hover,
-.hero__cta:focus-visible {
-  background: var(--color-olive-deep);
-  color: var(--color-ivory);
+
+/* ---- Decorative elements: exactly two, by request — a pair of birds
+   carrying a ribbon (assets/20.png, top-right) and a couple silhouette
+   illustration (assets/19.png, bottom-left) for diagonal balance. Both
+   are dark line art on an opaque white square, so mix-blend-mode:
+   multiply drops the white out against the pale background, the same
+   trick used for .envelope__card-art. Transform (animation) lives on
+   these same elements, never an ancestor — see .floral-icon above for
+   why that specific placement matters for mix-blend-mode. ---- */
+.hero__deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+}
+
+.hero__deco--birds-tr {
+  width: clamp(140px, 21vw, 260px);
+  top: clamp(3%, 6vh, 8%);
+  right: clamp(3%, 6vw, 8%);
+}
+.hero__deco--couple-bl {
+  width: clamp(130px, 20vw, 250px);
+  bottom: clamp(3%, 5vh, 7%);
+  left: clamp(2%, 5vw, 6%);
+}
+
+@media (max-width: 480px) {
+  .hero__deco--birds-tr { width: clamp(96px, 28vw, 150px); }
+  .hero__deco--couple-bl { width: clamp(92px, 27vw, 145px); }
+}
+
+/* ---- Reveal on open: triggered by .site.is-visible (added by script.js
+   right when the envelope finishes dismissing), not a fixed animation
+   delay — that way it plays at the correct moment regardless of how
+   long the guest takes to click/skip the envelope. Each decorative
+   element fades in, then settles into its own endless, multi-step
+   "signature" motion (drift + rotate + a slight scale breathe) rather
+   than a plain up-down float — larger amplitude and more keyframe
+   stops give it a more artistic, less mechanical path. Duration is
+   intentionally slow (16-19s) since a large range moving quickly would
+   read as busy rather than luxurious. ---- */
+.hero__frame--ar,
+.hero__deco {
+  opacity: 0;
+}
+.site.is-visible .hero__frame--ar {
+  animation: heroFadeUp 1.1s var(--ease-luxury) 0.15s forwards;
+}
+.site.is-visible .hero__deco--birds-tr {
+  animation: heroDecoFadeIn 1s var(--ease-luxury) 0.4s forwards, heroBirdsGlide 16s var(--ease-luxury) 1.4s infinite;
+}
+.site.is-visible .hero__deco--couple-bl {
+  animation: heroDecoFadeIn 1.2s var(--ease-luxury) 0.6s forwards, heroCoupleSway 19s var(--ease-luxury) 1.6s infinite;
+}
+
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroDecoFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 0.8; transform: translateY(0); }
+}
+
+/* Flowing, swoop-like path for the birds — bigger range, asymmetric
+   stops so it doesn't read as a simple back-and-forth bob. */
+@keyframes heroBirdsGlide {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  22%  { transform: translate(-16px, -26px) rotate(-7deg) scale(1.04); }
+  48%  { transform: translate(10px, -40px) rotate(4deg) scale(1.07); }
+  74%  { transform: translate(-8px, -18px) rotate(-4deg) scale(1.03); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+/* Slower, gentler sway + breathe for the couple silhouette — a large
+   detailed element, so the range stays a little smaller and the pace
+   noticeably calmer than the birds, to feel elegant rather than busy. */
+@keyframes heroCoupleSway {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  30%  { transform: translate(-10px, -18px) rotate(-2.5deg) scale(1.025); }
+  65%  { transform: translate(8px, -10px) rotate(2deg) scale(1.045); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 
 .hero__scroll-cue {
@@ -669,7 +886,7 @@ position: relative;
 
 
 /* ================================================================
-   7. COUNTDOWN SECTION
+   6. COUNTDOWN SECTION
    ================================================================ */
 .countdown {
   background: var(--color-olive-deepest);
@@ -679,6 +896,75 @@ position: relative;
   padding: var(--space-2xl) var(--space-md);
   text-align: center;
 }
+
+/* ---- Decorative heading: assets/35.png (a floral divider, recolored
+   to --color-gold-bright — the same gold as .countdown__number and the
+   "Counting down to" eyebrow, via #goldBrightDuotoneOnDark), flanked
+   underneath by two copies of assets/26.png (a dove), framing
+   assets/34.png standing in for the "Our Wedding Day" title text.
+   assets/26.png keeps its natural dark-line look but is recolored pale
+   via invert+screen (the same technique as .floral-icon on the
+   envelope screen) since it's meant to read as a quiet accent, not
+   compete with the gold divider or the title. Filter/blend both live
+   on the same element they're applied to, never a wrapping ancestor —
+   see .floral-icon above for why that specific placement matters.
+
+   .countdown__heading-divider and .countdown__heading-title are sized
+   by measuring each PNG's actual content band (scanned by alpha/color,
+   not eyeballed): asset 35's artwork occupies only y:46%-53.4% of its
+   2000x2000 canvas (a 7.4%-tall sliver), asset 34's occupies y:42%-
+   53.8% (11.8%-tall). aspect-ratio is set to 1 / that fraction so the
+   element's own box exactly matches the content band's shape, and
+   background-size: 100% auto (scale-by-width, so the full square
+   renders at the element's own width) + a tuned background-position-y
+   crops out everything above/below the band. Without this, width+
+   height:auto on a plain <img> would render the whole mostly-empty
+   square and blow the heading full of dead space. ---- */
+.countdown__heading-divider {
+  width: clamp(150px, 26vw, 280px);
+  aspect-ratio: 13.51;
+  margin: 0 auto var(--space-sm);
+  background-image: url('assets/35.png');
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: center 49.7%;
+  filter: url('#goldBrightDuotoneOnDark');
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+.countdown__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 3vw, 1.5rem);
+  margin: 0 0 var(--space-sm);
+}
+.countdown__heading-title {
+  width: clamp(200px, 42vw, 400px);
+  aspect-ratio: 8.47;
+  background-image: url('assets/34.png');
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: center 47.6%;
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.95;
+}
+.countdown__heading-dove {
+  display: block;
+  width: clamp(34px, 6vw, 62px);
+  height: auto;
+  flex-shrink: 0;
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+}
+.countdown__heading-dove--left { transform: scaleX(-1); }
+
+@media (max-width: 480px) {
+  .countdown__heading-dove { display: none; }
+}
+
 .countdown__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -720,87 +1006,188 @@ position: relative;
 
 
 /* ================================================================
-   8. STORY / TIMELINE SECTION
+   7. THE CELEBRATION SECTION
+   ================================================================
+   Asset map:
+     - assets/88.png   pre-made composite (draped paper + wax seal +
+                        floral sprig), top-left corner. Placed as a
+                        plain image with just a drop-shadow — it's a
+                        finished graphic already, no blend trick needed.
+     - assets/2-Photoroom.png, 3-Photoroom.png  corner bouquets — these
+                        are background-removed (real alpha transparency,
+                        unlike most numbered assets in this project), so
+                        they also need nothing beyond a drop-shadow.
+     - assets/9.png     title divider — dark line art on an opaque white
+                        square, recolored gold via #cardGoldDuotone +
+                        mix-blend-mode: multiply (the light-background
+                        recipe: multiply drops pure white against any
+                        backdrop and needs no invert, unlike the
+                        screen-based recipe used for gold-on-DARK
+                        elsewhere in this file — this section's
+                        background is pale, so that recipe would wash
+                        out here instead of reading as gold).
+     - assets/4.png, 5.png  gold wreath card frames — already gold, so
+                        just mix-blend-mode: multiply to drop the white
+                        canvas.
+     - assets/6.png, 7.png, 8.png  already-gold icons, assets/17.png
+                        flourish — all multiply against the white card
+                        circle behind them.
    ================================================================ */
-.story {
-  max-width: var(--max-width);
-  margin: 0 auto;
+.celebration {
+  position: relative;
+  background: url("assets/background2.png") center center / cover no-repeat;
+  background-color: #e9e8dc;
   padding: var(--space-2xl) var(--space-md);
+  text-align: center;
+  overflow: hidden;
 }
 
-.timeline {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  max-width: 640px;
-  position: relative;
-}
-/* The vertical connecting line */
-.timeline::before {
-  content: "";
+
+.celebration__corner {
   position: absolute;
   top: 0;
-  bottom: 0;
-  left: 9px;
-  width: 1px;
-  background: linear-gradient(var(--color-gold), var(--color-olive-soft));
-}
-.timeline__item {
-  position: relative;
-  padding-left: var(--space-lg);
-  padding-bottom: var(--space-lg);
-}
-.timeline__item:last-child { padding-bottom: 0; }
-.timeline__marker {
-  position: absolute;
-  left: 3px;
-  top: 6px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--color-ivory);
-  border: 2px solid var(--color-gold-deep);
-}
-.timeline__date {
-  display: block;
-  font-size: 0.90rem;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: var(--color-gold-deep);
-  margin-bottom: 0.3rem;
-  font-weight: 600;
-}
-.timeline__title {
-  font-size: 1.4rem;
-  margin-bottom: 0.4rem;
-}
-.timeline__text {
-  color: var(--color-charcoal-soft);
-  font-size: 1.05rem;
+  left: 0;
+  width: clamp(130px, 18vw, 220px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 8px rgba(0, 0, 0, 0.2));
 }
 
-/* Wider screens: alternate timeline content left/right of a centered line */
-@media (min-width: 760px) {
-  .timeline::before { left: 50%; transform: translateX(-50%); }
-  .timeline__item {
-    width: 50%;
-    padding-left: 0;
-    padding-right: var(--space-xl);
-    text-align: right;
-  }
-  .timeline__item:nth-child(even) {
-    margin-left: 50%;
-    padding-right: 0;
-    padding-left: var(--space-xl);
-    text-align: left;
-  }
-  .timeline__marker { left: auto; right: -7px; }
-  .timeline__item:nth-child(even) .timeline__marker { left: -7px; right: auto; }
+/* ---- Corner blooms: both source files are already background-removed
+   (true transparency), so — unlike most decorative assets in this
+   project — they can be placed directly with nothing more than a
+   drop-shadow for depth. Sized larger than a typical corner accent on
+   purpose, to match the reference's prominent, bleeding-off-the-edge
+   bouquets. ---- */
+.celebration__bloom {
+  position: absolute;
+  width: clamp(220px, 30vw, 380px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.22));
+}
+.celebration__bloom--tr { top: clamp(-4%, -2vw, -1%); right: clamp(-4%, -2vw, -1%); }
+.celebration__bloom--bl { bottom: clamp(-4%, -2vw, -1%); left: clamp(-4%, -2vw, -1%); }
+
+.celebration__title {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  color: var(--color-olive-deep);
+}
+.celebration__divider {
+  display: block;
+  width: clamp(160px, 24vw, 260px);
+  margin: var(--space-xs) auto 0;
+  filter: url('#cardGoldDuotone');
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.celebration__intro {
+  max-width: 620px;
+  margin: var(--space-sm) auto 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  color: var(--color-charcoal-soft);
+}
+
+.celebration__cards {
+  /* No z-index here either — same reasoning as .celebration__corner
+     above: it would isolate .celebration__card-frame's mix-blend-mode
+     (a descendant) from the section background behind it. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.75rem);
+  max-width: 1050px;
+  margin: var(--space-xl) auto 0;
+}
+.celebration__card {
+  position: relative;
+  width: clamp(220px, 27vw, 290px);
+}
+.celebration__card-circle {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-ivory);
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 11%;
+  overflow: hidden;
+}
+.celebration__card-icon {
+  width: clamp(36px, 5.5vw, 50px);
+  height: auto;
+  mix-blend-mode: multiply;
+  margin-bottom: 0.15rem;
+}
+.celebration__card-title {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  color: var(--color-olive-deep);
+}
+.celebration__card-flourish {
+  width: clamp(64px, 9vw, 92px);
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+  margin: 0.1rem 0;
+}
+.celebration__card-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.1vw, 1.15rem);
+  color: var(--color-charcoal);
+  line-height: 1.3;
+}
+.celebration__card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--color-gold-deep);
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-olive-deep);
+  text-decoration: none;
+  transition: background 0.3s var(--ease-luxury), color 0.3s var(--ease-luxury);
+}
+.celebration__card-btn:hover,
+.celebration__card-btn:focus-visible {
+  background: var(--color-olive-deep);
+  color: var(--color-ivory);
+}
+.celebration__card-frame {
+  position: absolute;
+  z-index: 2;
+  height: 128%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  width: 108%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 480px) {
+  .celebration__corner { width: clamp(100px, 30vw, 160px); }
+  .celebration__bloom { width: clamp(150px, 42vw, 240px); }
 }
 
 
 /* ================================================================
-   9. GALLERY SECTION
+   8. GALLERY SECTION
    ================================================================ */
 .gallery {
   background: var(--color-paper-dk);
@@ -874,7 +1261,7 @@ position: relative;
 
 
 /* ================================================================
-   10. DETAILS SECTION (ceremony / reception / map)
+   9. DETAILS SECTION (ceremony / reception / map)
    ================================================================ */
 .details {
   max-width: var(--max-width);
@@ -940,7 +1327,7 @@ position: relative;
 
 
 /* ================================================================
-   11. RSVP SECTION
+   10. RSVP SECTION
    ================================================================ */
 .rsvp {
   background: var(--color-olive-pale);
@@ -1061,7 +1448,7 @@ position: relative;
 
 
 /* ================================================================
-   12. FOOTER
+   11. FOOTER
    ================================================================ */
 .footer {
   background: var(--color-olive-deepest);
@@ -1081,7 +1468,7 @@ position: relative;
 
 
 /* ================================================================
-   13. FLOATING MUSIC BUTTON
+   12. FLOATING MUSIC BUTTON
    ================================================================ */
 .music-button {
   position: fixed;
@@ -1099,20 +1486,27 @@ position: relative;
   justify-content: center;
   transition: transform 0.3s var(--ease-luxury);
 }
-.music-button:hover { transform: scale(1.08); }
-
-.music-button__bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 16px;
+.music-button:hover {
+  transform: scale(1.08);
 }
-.music-button__bars span {
-  width: 3px;
-  background: var(--color-gold-bright);
-  border-radius: 2px;
-  height: 5px;
-  transition: height 0.2s;
+
+.music-button i {
+  font-size: 20px;
+  color: var(--color-gold-bright);
+}
+
+.music-button.is-playing i {
+  animation: spinMusic 3s linear infinite;
+}
+
+@keyframes spinMusic {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 /* When playing, JS adds .is-playing and each bar animates independently */
 .music-button.is-playing .music-button__bars span:nth-child(1) { animation: bar 0.8s ease-in-out infinite; }
@@ -1125,7 +1519,7 @@ position: relative;
 
 
 /* ================================================================
-   14. LARGER DESKTOP REFINEMENTS
+   13. LARGER DESKTOP REFINEMENTS
    ================================================================ */
 @media (min-width: 900px) {
   .hero__frame { max-width: 760px; }

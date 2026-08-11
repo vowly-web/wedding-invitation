@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    
+
     <title>Charlotte &amp; Henry | September 12, 2026</title>
     <meta name="description"
         content="Join Charlotte &amp; Henry as they celebrate their wedding at Villa Serena Estate, Glen Ellen, California.">
@@ -16,6 +16,8 @@
       - Playfair Display  -> big display headings
       - Cormorant Garamond -> body copy, labels, numbers
       - Parisienne          -> the script font used for the couple's names
+    Aref Ruqaa is added on top for the Arabic hero section only
+    (see --font-arabic in style.css, used by .hero--ar).
     To change fonts, swap the link below AND update the
     --font-display / --font-script / --font-body variables
     in style.css (top of file, under :root).
@@ -24,13 +26,49 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,900;1,600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Parisienne&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,900;1,600&family=Tajawal:wght@400;500;700&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
 <body>
+
+    <!-- Hidden SVG filter: recolors the card's floral line-art (dark
+         strokes on an opaque white square) to gold as a duotone, mapping
+         input 0 -> gold and input 1 -> white exactly. A CSS sepia/hue-rotate
+         chain can't do this — sepia warms white too, which then shows up as
+         a solid tinted box once mix-blend-mode: multiply is applied (white
+         has to stay EXACTLY rgb(255,255,255) for multiply to drop it out). -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="cardGoldDuotone">
+            <feComponentTransfer color-interpolation-filters="sRGB">
+                <feFuncR type="table" tableValues="0.722 1"></feFuncR>
+                <feFuncG type="table" tableValues="0.541 1"></feFuncG>
+                <feFuncB type="table" tableValues="0.208 1"></feFuncB>
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <!-- Hidden SVG filter: recolors the countdown heading's decorative
+         line-art (dark strokes on an opaque white square) to the same
+         gold as the countdown numbers/eyebrow (--color-gold-bright:
+         #d9b95f), for use against the countdown section's DARK
+         background. Mapping is the mirror image of #cardGoldDuotone:
+         input 0 (the dark strokes) -> gold, input 1 (the white canvas)
+         -> exactly black, so mix-blend-mode: screen can drop the black
+         out against the dark background (screen of black + anything =
+         anything) while the gold strokes stay visible. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <filter id="goldBrightDuotoneOnDark">
+            <feComponentTransfer color-interpolation-filters="sRGB">
+                <feFuncR type="table" tableValues="0.851 0"></feFuncR>
+                <feFuncG type="table" tableValues="0.725 0"></feFuncG>
+                <feFuncB type="table" tableValues="0.373 0"></feFuncB>
+            </feComponentTransfer>
+        </filter>
+    </svg>
 
     <!-- ============================================================
        SKIP LINK — accessibility: lets keyboard users jump past
@@ -51,18 +89,55 @@
   ============================================================ -->
     <div class="envelope-screen" id="envelopeScreen" aria-label="Wedding invitation envelope, click the seal to open">
 
+        <!-- Decorative floral ornaments — purely visual, sit behind the
+             envelope and never intercept clicks (pointer-events: none). -->
+        <div class="envelope-decor envelope-decor--corner-tl" aria-hidden="true"><img class="floral-icon" src="assets/29.png" alt=""></div>
+        <div class="envelope-decor envelope-decor--corner-tr" aria-hidden="true"><img class="floral-icon" src="assets/29.png" alt=""></div>
+        <div class="envelope-decor envelope-decor--corner-bl" aria-hidden="true"><img class="floral-icon" src="assets/29.png" alt=""></div>
+        <div class="envelope-decor envelope-decor--corner-br" aria-hidden="true"><img class="floral-icon" src="assets/29.png" alt=""></div>
+
         <div class="envelope" id="envelope">
 
             <!-- Envelope body (the pocket) -->
             <div class="envelope__pocket"></div>
             <!-- The invitation card that slides up out of the envelope -->
             <div class="envelope__card" id="envelopeCard">
+                <img class="envelope__card-art envelope__card-art--tl" src="assets/28.png" alt="" aria-hidden="true">
+                <img class="envelope__card-art envelope__card-art--br" src="assets/28.png" alt="" aria-hidden="true">
+
+                <div class="envelope__card-monogram" aria-hidden="true">
+                    <svg class="envelope__card-monogram-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" /></svg>
+                    <span>C</span><i></i><span>H</span>
+                </div>
+
                 <p class="envelope__card-eyebrow">Together with their families</p>
                 <p class="envelope__card-names">Charlotte <span>&amp;</span> Henry</p>
-                <p class="envelope__card-date">request the pleasure of your company</p>
+                <p class="envelope__card-invite">Joyfully invite you to celebrate<br>the beginning of their forever</p>
+
+                <div class="envelope__card-divider" aria-hidden="true"><span></span><i></i><span></span></div>
+
+                <div class="envelope__card-datetime">
+                    <span class="envelope__card-datetime-side">Saturday</span>
+                    <span class="envelope__card-datetime-main">
+                        <span>September</span>
+                        <strong>12</strong>
+                        <span>2026</span>
+                    </span>
+                    <span class="envelope__card-datetime-side">4:00 PM</span>
+                </div>
+
+                <p class="envelope__card-venue">Villa Serena Estate<br>Glen Ellen, California</p>
             </div>
             <div class="envelope__bottom"></div>
 
+            <!-- Decorative flowers on the envelope's front pocket, below the
+                 seal. A background-image (not an <img>) so cropping via
+                 background-position/-size needs no separate wrapper element —
+                 that matters here because this element also needs its own
+                 z-index to sit above the pocket folds, and z-index on an
+                 ancestor of a mix-blend-mode element isolates the blend from
+                 the real backdrop (see the floral-icon comment above). -->
+            <div class="envelope__flowers" aria-hidden="true"></div>
 
             <!-- Top flap, sits above the card, opens on click -->
             <div class="envelope__flap" id="envelopeFlap"></div>
@@ -73,7 +148,11 @@
             </button>
         </div>
 
-        <p class="envelope-screen__hint" id="envelopeHint">Tap the seal to open your invitation</p>
+        <div class="envelope-screen__hint-row">
+            <img class="floral-icon envelope-hint-sprig envelope-hint-sprig--left" src="assets/28.png" alt="" aria-hidden="true">
+            <p class="envelope-screen__hint" id="envelopeHint">Tap to open your invitation</p>
+            <img class="floral-icon envelope-hint-sprig envelope-hint-sprig--right" src="assets/28.png" alt="" aria-hidden="true">
+        </div>
     </div>
 
 
@@ -83,68 +162,36 @@
   ============================================================ -->
     <div class="site" id="mainContent">
 
-        <!-- ============================================================
-         STICKY NAVIGATION
-         ✏️ Section links auto-scroll smoothly (see style.css:
-         html { scroll-behavior:smooth } and script.js for the
-         mobile menu close behaviour).
-    ============================================================ -->
-        <header class="nav" id="siteNav">
-            <a href="#hero" class="nav__brand">C&nbsp;&amp;&nbsp;H</a>
-
-            <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"
-                aria-controls="navMenu">
-                <span></span><span></span><span></span>
-            </button>
-
-            <nav class="nav__menu" id="navMenu">
-                <a href="#story">Our Story</a>
-                <a href="#gallery">Gallery</a>
-                <a href="#details">Details</a>
-                <a href="#rsvp">RSVP</a>
-            </nav>
-        </header>
-
         <main id="main-content" tabindex="-1">
 
             <!-- ============================================================
-           HERO SECTION
-           ✏️ TO CHANGE THE COUPLE'S NAMES: edit the .hero__names spans
-           ✏️ TO CHANGE THE WEDDING DATE SHOWN HERE: edit .hero__date
-           ✏️ TO CHANGE THE HERO BACKGROUND PHOTO: see style.css,
-              search for "HERO BACKGROUND PHOTO"
+           HERO SECTION — Arabic invitation.
+           assets/25-Photoroom.png (the couple's own pre-made invitation
+           graphic — calligraphy, monogram, date, names, floral corners,
+           ring photo — background-removed, so it's true transparency
+           rather than an opaque white square) is used directly as the
+           panel's content, rather than recreated in markup, since it's
+           already a finished, coherent design.
+           Decorative elements around it: just two, by request —
+           assets/20.png (two birds + ribbon) and assets/19.png (a real
+           couple-silhouette illustration, found in assets/ after an
+           earlier redesign round mistakenly built a custom SVG for the
+           same role).
+           ✏️ TO CHANGE THE COUPLE'S NAMES/DATE: replace assets/25-Photoroom.png
+              and update the alt text on .hero__invitation-image below.
+           ✏️ TO CHANGE THE BACKGROUND: see style.css, "HERO BACKGROUND"
+           NOTE: this section intentionally shows different names/date
+           than the rest of the site (which still reads Charlotte & Henry,
+           September 12 2026) — that split was requested explicitly for
+           this redesign; the two are not meant to be reconciled here.
       ============================================================ -->
-            <section class="hero" id="hero">
-                <div class="hero__frame">
-                    <p class="hero__eyebrow">We are getting married</p>
+            <section class="hero hero--ar" id="hero" lang="ar" dir="rtl">
+                <img class="hero__deco hero__deco--birds-tr" src="assets/20.png" alt="" aria-hidden="true">
+                <img class="hero__deco hero__deco--couple-bl" src="assets/19.png" alt="" aria-hidden="true">
 
-                    <h1 class="hero__names">
-                        <!-- ✏️ BRIDE NAME -->
-                        <span>Charlotte</span>
-                        <em class="hero__amp">&amp;</em>
-                        <!-- ✏️ GROOM NAME -->
-                        <span>Henry</span>
-                    </h1>
-
-                    <div class="hero__divider" aria-hidden="true">
-                        <svg viewBox="0 0 200 24" class="hero__sprig">
-                            <path d="M0 12 H80" stroke="currentColor" stroke-width="1" />
-                            <path d="M120 12 H200" stroke="currentColor" stroke-width="1" />
-                            <circle cx="100" cy="12" r="3" fill="currentColor" />
-                            <path d="M90 12 C93 4, 100 4, 100 12 C100 4, 107 4, 110 12" stroke="currentColor"
-                                fill="none" stroke-width="1" />
-                        </svg>
-                    </div>
-
-                    <!-- ✏️ WEDDING DATE TEXT (also update script.js WEDDING_DATE constant to match) -->
-                    <p class="hero__date">
-                        <time datetime="2026-09-12">Saturday, the Twelfth of September, Two Thousand Twenty-Six</time>
-                    </p>
-
-                    <!-- ✏️ VENUE / LOCATION NAME -->
-                    <p class="hero__location">Villa Serena Estate &nbsp;·&nbsp; Glen Ellen, California</p>
-
-                    <a href="#rsvp" class="hero__cta">Join Our Celebration</a>
+                <div class="hero__frame hero__frame--ar">
+                    <img class="hero__invitation-image" src="assets/25-Photoroom.png"
+                        alt="أسماء و محمود، ٢٥.٥.٢٠٢٦ — وجعل بينكم مودة ورحمة">
                 </div>
 
                 <button class="hero__scroll-cue" id="scrollCue" aria-label="Scroll to learn more">
@@ -160,7 +207,26 @@
       ============================================================ -->
             <section class="countdown" id="countdown" aria-label="Countdown to the wedding">
                 <p class="section-eyebrow section-eyebrow--on-dark">Counting down to</p>
-                <h2 class="section-title section-title--on-dark">Our Wedding Day</h2>
+
+                <!-- ✏️ Decorative heading: assets/35.png (divider, recolored
+                     gold), assets/26.png (doves flanking the title), and
+                     assets/34.png standing in for the "Our Wedding Day"
+                     title text itself — the <h2> keeps that as real,
+                     accessible text via role/aria-label, the image is
+                     decorative. .countdown__heading-divider/-title are
+                     background-image divs, not <img>, because both source
+                     PNGs are a thin horizontal band of content centered in
+                     an otherwise-empty 2000x2000 square — background-size/
+                     -position crops tightly to that band (see the CSS
+                     comment above .countdown__heading-divider for the
+                     measurements); an <img> would render the whole empty
+                     square and blow the heading full of dead space. -->
+                <div class="countdown__heading-divider" aria-hidden="true"></div>
+                <h2 class="section-title section-title--on-dark countdown__heading">
+                    <img class="countdown__heading-dove countdown__heading-dove--left" src="assets/26.png" alt="" aria-hidden="true">
+                    <div class="countdown__heading-title" role="img" aria-label="Our Wedding Day"></div>
+                    <img class="countdown__heading-dove countdown__heading-dove--right" src="assets/26.png" alt="" aria-hidden="true">
+                </h2>
 
                 <div class="countdown__grid" id="countdownGrid">
                     <div class="countdown__unit">
@@ -186,60 +252,65 @@
             </section>
 
             <!-- ============================================================
-           OUR STORY / TIMELINE SECTION
-           ✏️ Each <article class="timeline__item"> is one milestone.
-              Duplicate an article block to add more moments. Edit the
-              <time>, the title, and the paragraph text for each.
+           THE CELEBRATION SECTION
+           Replaces the old "Our Story" timeline. Recreates a reference
+           design using numbered assets from assets/ — see the CSS
+           comment above .celebration for the full asset-to-role map
+           and why each one needs the filter/blend it has.
+           assets/88.png is a single pre-made composite (paper corner +
+           wax seal + floral sprig) that replaced three separately
+           layered images (11.png + 31.png + wax.png) from an earlier
+           pass. assets/2-Photoroom.png and assets/3-Photoroom.png are
+           background-removed (true transparency), unlike most other
+           numbered assets, so they need no blend-mode trick at all.
+           ✏️ TO CHANGE THE THREE CARDS: edit the text inside each
+              .celebration__card below (title + .celebration__card-text).
       ============================================================ -->
-            <section class="story" id="story">
-                <p class="section-eyebrow">Our Story</p>
-                <h2 class="section-title">How We Got Here</h2>
-                <p class="section-intro">Every love story is beautiful, but ours is our favorite. Here are a few of the
-                    chapters that led us to this one.</p>
+            <section class="celebration" id="celebration">
+                <img class="celebration__corner" src="assets/88.png" alt="" aria-hidden="true">
 
-                <ol class="timeline">
-                    <li class="timeline__item">
-                        <div class="timeline__marker" aria-hidden="true"></div>
-                        <div class="timeline__content">
-                            <time class="timeline__date" datetime="2019-06">June 2019</time>
-                            <h3 class="timeline__title">A Special Beginning</h3>
-                            <p class="timeline__text">Sometimes the best things start unexpectedly.
-                                What began as a simple conversation quickly became something neither of us wanted to end
-                            </p>
-                        </div>
-                    </li>
+                <img class="celebration__bloom celebration__bloom--tr" src="assets/2-Photoroom.png" alt="" aria-hidden="true">
+                <img class="celebration__bloom celebration__bloom--bl" src="assets/3-Photoroom.png" alt="" aria-hidden="true">
 
-                    <li class="timeline__item">
-                        <div class="timeline__marker" aria-hidden="true"></div>
-                        <div class="timeline__content">
-                            <time class="timeline__date" datetime="2021-12">December 2021</time>
-                            <h3 class="timeline__title">The Proposal</h3>
-                            <p class="timeline__text">One unforgettable day, surrounded by love and happiness, came the
-                                question that changed everything forever..</p>
-                        </div>
-                    </li>
+                <h2 class="celebration__title">The Celebration</h2>
+                <img class="celebration__divider" src="assets/9.png" alt="" aria-hidden="true">
+                <p class="celebration__intro">We would be Honored to Celebrate this unforgettable day with you</p>
 
-                    <li class="timeline__item">
-                        <div class="timeline__marker" aria-hidden="true"></div>
-                        <div class="timeline__content">
-                            <time class="timeline__date" datetime="2024-04">April 2024</time>
-                            <h3 class="timeline__title">Moving In Together</h3>
-                            <p class="timeline__text">From shared moments and endless conversations to creating memories
-                                together, every step brought us closer.</p>
+                <div class="celebration__cards">
+                    <article class="celebration__card">
+                        <div class="celebration__card-circle">
+                            <img class="celebration__card-icon" src="assets/6.png" alt="">
+                            <h3 class="celebration__card-title">Wedding Date</h3>
+                            <img class="celebration__card-flourish" src="assets/17.png" alt="" aria-hidden="true">
+                            <p class="celebration__card-text">26 Jan<br>2026</p>
                         </div>
-                    </li>
+                        <img class="celebration__card-frame" src="assets/4.png" alt="" aria-hidden="true">
+                    </article>
 
-                    <li class="timeline__item">
-                        <div class="timeline__marker" aria-hidden="true"></div>
-                        <div class="timeline__content">
-                            <time class="timeline__date" datetime="2026-09">September 2026</time>
-                            <h3 class="timeline__title">Our Wedding Day</h3>
-                            <p class="timeline__text">Now we are counting down the days until we celebrate this
-                                beautiful chapter with the people who mean the most to us.
-                                We can't wait to share our special day with you</p>
+                    <article class="celebration__card">
+                        <div class="celebration__card-circle">
+                            <img class="celebration__card-icon" src="assets/7.png" alt="">
+                            <h3 class="celebration__card-title">Ceremony Begins</h3>
+                            <img class="celebration__card-flourish" src="assets/17.png" alt="" aria-hidden="true">
+                            <p class="celebration__card-text">7:00 PM</p>
                         </div>
-                    </li>
-                </ol>
+                        <img class="celebration__card-frame" src="assets/5.png" alt="" aria-hidden="true">
+                    </article>
+
+                    <article class="celebration__card">
+                        <div class="celebration__card-circle">
+                            <img class="celebration__card-icon" src="assets/8.png" alt="">
+                            <h3 class="celebration__card-title">Venue</h3>
+                            <img class="celebration__card-flourish" src="assets/17.png" alt="" aria-hidden="true">
+                            <p class="celebration__card-text">Queen Palace Hall</p>
+                            <a class="celebration__card-btn" href="https://www.google.com/maps?q=Queen+Palace+Hall"
+                                target="_blank" rel="noopener noreferrer">
+                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i> View Location
+                            </a>
+                        </div>
+                        <img class="celebration__card-frame" src="assets/4.png" alt="" aria-hidden="true">
+                    </article>
+                </div>
             </section>
 
             <!-- ============================================================
@@ -441,8 +512,7 @@
         <footer class="footer">
             <p class="footer__monogram">C&nbsp;&amp;&nbsp;H</p>
             <p class="footer__text">With love and gratitude, we thank you for being part of our story.</p>
-            <p class="footer__contact">Questions? Reach us at <a
-                    href="mailto:Vowly@example.com">Vowly@gmail.com</a></p>
+            <p class="footer__contact">Questions? Reach us at <a href="mailto:Vowly@example.com">Vowly@gmail.com</a></p>
         </footer>
 
     </div>
@@ -463,16 +533,12 @@
           (a royalty-free or licensed song is recommended).
   ============================================================ -->
     <button class="music-button" id="musicButton" type="button" aria-label="Play background music" aria-pressed="false">
-        <span class="music-button__bars" aria-hidden="true">
-            <span></span><span></span><span></span>
-        </span>
+        <i class="fa-solid fa-music"></i>
     </button>
 
     <audio id="bgMusic" loop preload="none">
         <!-- ✏️ REPLACE WITH YOUR OWN SONG FILE PATH -->
-        <source src="audio/our-song.mp3" type="audio/mpeg">
-        <source src="audio/our-song.ogg" type="audio/ogg">
-        Your browser does not support background audio.
+        <source src="audio/wedding-song.mp3" type="audio/mpeg">
     </audio>
 
     <script src="script.js"></script>
