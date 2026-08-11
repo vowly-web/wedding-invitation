@@ -85,8 +85,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function revealMainSite() {
     mainContent.classList.add('is-visible');
     document.body.style.overflow = '';
+    if (bgMusic) {
+    bgMusic.play().catch(() => {});
+    musicButton.classList.add('is-playing');
+}
     startCountdown();
     initScrollReveal();
+    
     // Allow the envelope screen to be fully removed from layout
     // after its fade-out transition finishes.
     setTimeout(() => { envelopeScreen.style.display = 'none'; }, 950);
@@ -111,29 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==============================================================
-     2. MOBILE NAVIGATION TOGGLE
-     ============================================================== */
-  const navToggle = document.getElementById('navToggle');
-  const navMenu    = document.getElementById('navMenu');
-
-  navToggle.addEventListener('click', () => {
-    const isOpen = navMenu.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
-    navToggle.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
-  });
-
-  // Close the mobile menu after a link is tapped (smooth scroll then closes)
-  navMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
-      navToggle.setAttribute('aria-label', 'Open menu');
-    });
-  });
-
-
-  /* ==============================================================
-     3. LIVE COUNTDOWN TIMER
+     2. LIVE COUNTDOWN TIMER
      Counts down to WEDDING_DATE (configured at the top of this file).
      Updates once per second. Switches to a celebration message once
      the date has passed.
@@ -177,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==============================================================
-     4. SCROLL-TRIGGERED REVEAL ANIMATIONS
+     3. SCROLL-TRIGGERED REVEAL ANIMATIONS
      Adds the .reveal class behaviour to key content blocks the
      first time they're added to the DOM (called once the main
      site becomes visible), then uses IntersectionObserver to fade
@@ -204,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==============================================================
-     5. GALLERY LIGHTBOX
+     4. GALLERY LIGHTBOX
      Clicking a gallery photo opens it large in a <dialog>.
      ✏️ To change gallery photos themselves, edit the <img> tags
      directly inside index.html (search "GALLERY SECTION").
@@ -239,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==============================================================
-     6. FLOATING MUSIC BUTTON
+     5. FLOATING MUSIC BUTTON
      ✏️ TO CHANGE THE BACKGROUND MUSIC FILE: see the <audio> element
      in index.html (search "BACKGROUND MUSIC") and replace the
      <source> src attribute with your own track.
@@ -273,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==============================================================
-     7. RSVP FORM HANDLING
+     6. RSVP FORM HANDLING
      Validates required fields, then sends the response according
      to RSVP_MODE (configured at the top of this file).
      ============================================================== */
